@@ -1,51 +1,63 @@
 export class UIManager {
     constructor() {
+        // Match HTML IDs exactly
         this.scoreEl = document.getElementById('score');
         this.highScoreEl = document.getElementById('high-score');
         this.finalScoreEl = document.getElementById('final-score');
         this.startScreen = document.getElementById('start-screen');
         this.gameOverScreen = document.getElementById('game-over-screen');
         
+        // High Score Logic
         this.highScore = localStorage.getItem('snakeHighScore') || 0;
-        this.highScoreEl.innerText = this.highScore;
+        if (this.highScoreEl) this.highScoreEl.innerText = this.highScore;
     }
 
     updateScore(score) {
-        this.scoreEl.innerText = score;
+        if (this.scoreEl) this.scoreEl.innerText = score;
     }
 
     showStartScreen() {
-        this.startScreen.classList.remove('hidden');
+        if (this.startScreen) this.startScreen.classList.remove('hidden');
     }
 
+    // Renamed from hideMenus to match specific logic
     hideStartScreen() {
-        this.startScreen.classList.add('hidden');
+        if (this.startScreen) this.startScreen.classList.add('hidden');
+        if (this.gameOverScreen) this.gameOverScreen.classList.add('hidden');
     }
 
     showGameOver(finalScore) {
-        this.finalScoreEl.innerText = finalScore;
+        if (this.finalScoreEl) this.finalScoreEl.innerText = finalScore;
         
         if (finalScore > this.highScore) {
             this.highScore = finalScore;
             localStorage.setItem('snakeHighScore', this.highScore);
-            this.highScoreEl.innerText = this.highScore;
+            if (this.highScoreEl) this.highScoreEl.innerText = this.highScore;
         }
         
-        this.gameOverScreen.classList.remove('hidden');
+        if (this.gameOverScreen) this.gameOverScreen.classList.remove('hidden');
     }
 
     hideGameOver() {
-        this.gameOverScreen.classList.add('hidden');
+        if (this.gameOverScreen) this.gameOverScreen.classList.add('hidden');
     }
 
     setupButtons(onStart, onRestart) {
-        document.getElementById('start-btn').addEventListener('click', () => {
-            this.hideStartScreen();
-            onStart();
-        });
-        document.getElementById('restart-btn').addEventListener('click', () => {
-            this.hideGameOver();
-            onRestart();
-        });
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                this.hideStartScreen();
+                onStart();
+            });
+        }
+
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => {
+                this.hideGameOver();
+                onRestart();
+            });
+        }
     }
 }

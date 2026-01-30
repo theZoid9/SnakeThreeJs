@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 export function createTexture(type) {
     const canvas = document.createElement('canvas');
     canvas.width = 256;

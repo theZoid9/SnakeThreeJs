@@ -43,6 +43,9 @@ export class Game {
         this.gameActive = true;
         this.lastMoveTime = performance.now();
         
+        // FIXED: Call the correct method name from ui.js
+        this.ui.hideStartScreen();
+        
         // Build Snake (Tail to Head)
         this.createSnakePart(-2, 0);
         this.createSnakePart(-1, 0);
@@ -70,7 +73,15 @@ export class Game {
 
     createSnakePart(x, z) {
         const geo = new THREE.BoxGeometry(0.9, 0.9, 0.9);
-        const mat = new THREE.MeshStandardMaterial({ map: this.textures.snake, roughness: 0.3 });
+        
+        // Fail-safe for textures
+        let mat;
+        if (this.textures && this.textures.snake) {
+            mat = new THREE.MeshStandardMaterial({ map: this.textures.snake, roughness: 0.3 });
+        } else {
+            mat = new THREE.MeshStandardMaterial({ color: 0x00ff00, roughness: 0.3 });
+        }
+
         const mesh = new THREE.Mesh(geo, mat);
         mesh.position.set(x, 0.5, z);
         mesh.castShadow = true;
@@ -93,12 +104,24 @@ export class Game {
         }
 
         const geo = new THREE.IcosahedronGeometry(0.4, 1);
-        const mat = new THREE.MeshStandardMaterial({ 
-            map: this.textures.fruit,
-            emissive: 0xff0055,
-            emissiveIntensity: 0.2,
-            roughness: 0.1
-        });
+        
+        // Fail-safe for textures
+        let mat;
+        if (this.textures && this.textures.fruit) {
+            mat = new THREE.MeshStandardMaterial({ 
+                map: this.textures.fruit,
+                emissive: 0xff0055,
+                emissiveIntensity: 0.2,
+                roughness: 0.1
+            });
+        } else {
+            mat = new THREE.MeshStandardMaterial({ 
+                color: 0xff0055,
+                emissive: 0xff0055,
+                emissiveIntensity: 0.5,
+                roughness: 0.1
+            });
+        }
         
         this.fruit = new THREE.Mesh(geo, mat);
         this.fruit.position.set(x, 0.5, z);
@@ -131,13 +154,11 @@ export class Game {
     update(time) {
         if (!this.gameActive) return;
 
-        // 1. Logic Tick
         if (time - this.lastMoveTime > this.currentSpeed) {
             this.moveSnake();
             this.lastMoveTime = time;
         }
 
-        // 2. Animations
         if (this.fruit) {
             this.fruit.rotation.y += 0.02;
             this.fruit.rotation.z += 0.01;
@@ -149,7 +170,6 @@ export class Game {
             else mesh.scale.set(1, 1, 1);
         });
 
-        // Particles
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.position.add(p.userData.velocity);
@@ -167,22 +187,24 @@ export class Game {
         this.input.updateDirection();
         const dir = this.input.getDirection();
         const head = this.snakePositions[0];
-        const newHead = { x: head.x + dir.x, z: head.z + dir.z };
+        
+        // Fix floating point drift
+        const dx = Math.sign(dir.x);
+        const dz = Math.sign(dir.z);
 
-        // Collision Walls
+        const newHead = { x: head.x + dx, z: head.z + dz };
+
         const limit = GRID_SIZE / 2;
         if (newHead.x < -limit || newHead.x >= limit || newHead.z < -limit || newHead.z >= limit) {
             this.endGame();
             return;
         }
 
-        // Collision Self
         if (this.snakePositions.some(pos => pos.x === newHead.x && pos.z === newHead.z)) {
             this.endGame();
             return;
         }
 
-        // Eat Fruit
         const ateFruit = this.fruit && Math.round(this.fruit.position.x) === newHead.x && Math.round(this.fruit.position.z) === newHead.z;
 
         let newMesh;
