@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>3D Textured Snake</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Import Map for Modules -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div id="game-container"></div>
+
+    <div id="ui-layer">
+        <div class="hud-top">
+            <div class="score-box">SCORE: <span id="score">0</span></div>
+            <div class="score-box">BEST: <span id="high-score">0</span></div>
+        </div>
+
+        <div id="start-screen" class="menu-overlay">
+            <div class="menu-card">
+                <h1>Neon Snake 3D</h1>
+                <p>Navigate the grid, eat the floating fruit, and grow.</p>
+                <button id="start-btn">Play Now</button>
+            </div>
+        </div>
+
+        <div id="game-over-screen" class="menu-overlay hidden">
+            <div class="menu-card">
+                <h1>Game Over</h1>
+                <p>Final Score: <span id="final-score">0</span></p>
+                <button id="restart-btn">Try Again</button>
+            </div>
+        </div>
+        
+        <div class="controls-hint">Use Arrow Keys or WASD to Move</div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
